@@ -1,6 +1,6 @@
 {
   "name": "@akiplaylab/web-common",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shared libraries for AkiPlayLab web applications",
   "type": "module",
   "license": "MIT",
@@ -15,6 +15,14 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./audio": {
+      "types": "./dist/audio/index.d.ts",
+      "import": "./dist/audio/index.js"
+    },
+    "./analytics": {
+      "types": "./dist/analytics/index.d.ts",
+      "import": "./dist/analytics/index.js"
     }
   },
   "types": "./dist/index.d.ts",
@@ -28,6 +36,7 @@
     "test": "npm run build && node --test tests/*.test.mjs"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "typescript": "5.9.3"
   }
 }
