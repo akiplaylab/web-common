@@ -10,12 +10,14 @@ Node.js 22 と npm を使用します。リリース済みタグを使う場合�
 npm install "git+https://github.com/akiplaylab/web-common.git#v0.1.0"
 ```
 
-Git 依存としての取得時は npm がビルド用の TypeScript を導入し、`prepare` で `dist` を生成します。この導入方法では npm のライフサイクルスクリプトを有効にしてください。アプリ側の lockfile をコミットして解決先の SHA を固定します。実行時依存や CDN は不要です。
+Git 依存としての取得時は npm が開発依存を導入し、`prepare` で `dist` を生成します。この導入方法では npm のライフサイクルスクリプトを有効にしてください。アプリ側の lockfile をコミットして解決先の SHA を固定します。共通ライブラリのコードはアプリのビルドに含まれます。
+
+公開サブパスは `@akiplaylab/web-common/audio` と `@akiplaylab/web-common/analytics` です。それぞれ独立した ESM と型定義を持ち、利用しない機能はアプリのバンドルに含まれません。ルート `@akiplaylab/web-common` からの既存の音声 import も引き続き使えます。Git 依存として解析を使うには、解析を含むリリースタグかコミット SHA を指定してください。
 
 ## AudioLifecycle
 
 ```ts
-import { AudioLifecycle } from '@akiplaylab/web-common';
+import { AudioLifecycle } from '@akiplaylab/web-common/audio';
 
 const audio = new AudioLifecycle({
   enabled: () => settings.soundEnabled,
@@ -57,6 +59,28 @@ function onUnmount() {
 - `bindPageEvents()` は `visibilitychange`、`pagehide`、`pageshow` を登録し、解除関数を返します。非表示時は保留音と再生中の音を破棄します。復帰時は既存コンテキストを確認します。イベントを独自に管理する場合は `hide()` と `show()` を呼べます。
 - `createContext` でコンテキスト生成を差し替えられます。既定は `AudioContext` と Safari の `webkitAudioContext` に対応します。`release('stop')` では音を止め、`release('replace')` では旧コンテキストに紐づくノードや参照も解放してください。停止や解放の処理は複数回呼べるように実装してください。
 - 復帰時は `resume()` を最大 220 ms 待ち、必要に応じて 60 ms 間隔で最大 2 回クロックを確認します。ブラウザーの自動再生制限により次のユーザー操作が必要な場合があります。Node.js 上では import とモックによる検証が可能です。実際の再生にはブラウザーの Web Audio API が必要です。
+
+## Analytics
+
+```ts
+import { createAnalytics } from '@akiplaylab/web-common/analytics';
+
+const analytics = createAnalytics({
+  measurementId: appConfig.ga4MeasurementId,
+  enabled: isPublicDeployment && analyticsAllowed,
+});
+
+void analytics.initialize();
+
+function onRoundStarted() {
+  analytics.track('round_started');
+}
+```
+
+- 測定 ID と解析の有効条件はアプリから渡します。公開 URL の判定、GitHub Actions Variables からの設定注入、同意の取得やプライバシー表示、イベント名はアプリ側で管理してください。未設定・不正な ID や `enabled: false` では通信を開始しません。
+- `initialize()` の呼び出しで Google タグを非同期に取得し、測定 ID ごとに初回の `page_view` を一度送ります。同じページに別途 Google タグを設置したり、初回表示をアプリから再送したりしないでください。SPA で画面遷移を手動計測する場合は、GA4 の拡張計測でブラウザー履歴変更に基づくページビューを無効にします。
+- `initialize()` は送信可能になれば `true` を返し、無効・オフライン・読み込み失敗時は `false` を返します。送信可能になる前とオフライン中の `track()` は破棄します。独自のキューや再送はありません。Google タグの取得が失敗した場合はページを再読み込みするまで再取得しません。
+- 広告のパーソナライズと Google シグナルは既定で無効です。イベント名・パラメーターには氏名、メールアドレス、電話番号などの個人情報を含めず、Google タグが取得するページ URL、クエリ、タイトルにも個人情報が入らないようにしてください。
 
 ## 開発とリリース
 
