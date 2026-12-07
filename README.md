@@ -4,10 +4,10 @@ AkiPlayLab の Web アプリ向け共通ライブラリです。`@akiplaylab/web
 
 ## 導入
 
-Node.js 22 と npm を使用します。リリース済みタグを使う場合の例です。検証中は `#v0.1.0` を 40 桁のコミット SHA に置き換えられます。
+Node.js 22 と npm を使用します。リリース済みタグを使う場合の例です。検証中は `#v0.2.0` を 40 桁のコミット SHA に置き換えられます。
 
 ```sh
-npm install "git+https://github.com/akiplaylab/web-common.git#v0.1.0"
+npm install "git+https://github.com/akiplaylab/web-common.git#v0.2.0"
 ```
 
 Git 依存としての取得時は npm が開発依存を導入し、`prepare` で `dist` を生成します。この導入方法では npm のライフサイクルスクリプトを有効にしてください。アプリ側の lockfile をコミットして解決先の SHA を固定します。共通ライブラリのコードはアプリのビルドに含まれます。
