@@ -71,6 +71,11 @@ const analytics = createAnalytics({
 });
 
 void analytics.initialize();
+window.addEventListener('online', () => void analytics.initialize());
+
+function onAnalyticsSettingChanged(allowed: boolean) {
+  analytics.setEnabled(isPublicDeployment && allowed);
+}
 
 function onRoundStarted() {
   analytics.track('round_started');
@@ -79,7 +84,9 @@ function onRoundStarted() {
 
 - 測定 ID と解析の有効条件はアプリから渡します。公開 URL の判定、GitHub Actions Variables からの設定注入、同意の取得やプライバシー表示、イベント名はアプリ側で管理してください。未設定・不正な ID や `enabled: false` では通信を開始しません。
 - `initialize()` の呼び出しで Google タグを非同期に取得し、測定 ID ごとに初回の `page_view` を一度送ります。同じページに別途 Google タグを設置したり、初回表示をアプリから再送したりしないでください。SPA で画面遷移を手動計測する場合は、GA4 の拡張計測でブラウザー履歴変更に基づくページビューを無効にします。
-- `initialize()` は送信可能になれば `true` を返し、無効・オフライン・読み込み失敗時は `false` を返します。送信可能になる前とオフライン中の `track()` は破棄します。独自のキューや再送はありません。Google タグの取得が失敗した場合はページを再読み込みするまで再取得しません。
+- `setEnabled(enabled): void` は、値が変わったときに計測を切り替えます。ON は初期化を開始または再開します。OFF は同期的に [Google タグの停止フラグ](https://developers.google.com/tag-platform/security/guides/privacy#turn_off_google_analytics) を設定し、アプリからのイベントとタグの自動計測を停止します。送信を開始済みの通信は継続します。
+- 同じページの同じ測定 ID には原則として一つのインスタンスを使います。複数使う場合はアプリ内で一つのインスタンスに `setEnabled()` を集約してください。停止フラグは同じ ID の全インスタンスに適用されます。追加のインスタンスは `enabled: true` で作成し、必要な時点で `initialize()` を呼びます。
+- `initialize()` は初期化または再開に成功すれば `true`、無効・オフライン・読み込み失敗時は `false` を返します。オフラインになると自動計測も止まり、オンライン復帰後に `initialize()` を呼ぶと再開します。初期化前・OFF 中・オフライン中の `track()` は破棄します。独自のキューや再送はありません。Google タグの取得が失敗した場合はページを再読み込みするまで再取得しません。
 - 広告のパーソナライズと Google シグナルは既定で無効です。イベント名・パラメーターには氏名、メールアドレス、電話番号などの個人情報を含めず、Google タグが取得するページ URL、クエリ、タイトルにも個人情報が入らないようにしてください。
 
 ## 開発とリリース

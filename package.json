@@ -1,6 +1,6 @@
 {
   "name": "@akiplaylab/web-common",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Shared libraries for AkiPlayLab web applications",
   "type": "module",
   "license": "MIT",
